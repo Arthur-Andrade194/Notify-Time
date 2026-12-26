@@ -4,7 +4,7 @@ A static, client-side incident deadline timeline. No build step, backend, cookie
 
 ## Run locally
 
-Open `index.html` in a browser, or serve this directory with any static file server. `rules.json.js` holds the milestone and sector reference data, `deadlines.js` calculates the deadlines in Europe/Madrid time, and `app.js` renders the page.
+Open `index.html` in a browser, or serve this directory with any static file server. `rules.json.js` holds the milestone and sector reference data, `deadlines.js` calculates the deadlines in Europe/Madrid time, `app.js` renders the page, and `styles.css` holds the design (the colour palette is at the top). The Figtree font is bundled in `assets/` under the SIL Open Font License, so the page makes no third-party requests.
 
 ## Test
 
