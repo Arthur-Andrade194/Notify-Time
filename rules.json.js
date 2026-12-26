@@ -3,10 +3,10 @@
 window.RULES = {
   version:"0.2", reviewed:"December 2026",
   regimes:[
-    {id:"GDPR",color:"#2475c6",sectors:["all"]},
-    {id:"NIS2",color:"#dc8b24",sectors:["energy","transport","health","digital","public","manufacturing"]},
-    {id:"DORA",color:"#d95150",sectors:["finance"]},
-    {id:"AI Act",color:"#8756bc",sectors:["all"]}
+    {id:"GDPR",sectors:["all"]},
+    {id:"NIS2",sectors:["energy","transport","health","digital","public","manufacturing"]},
+    {id:"DORA",sectors:["finance"]},
+    {id:"AI Act",sectors:["all"]}
   ],
   milestones:[
     {id:"gdpr33",regime:"GDPR",title:{en:"Notify supervisory authority",es:"Notificar a la autoridad de control"},authority:{en:"AEPD (Spain)",es:"AEPD (España)"},article:"GDPR Art. 33"},
