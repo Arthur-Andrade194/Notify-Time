@@ -4,8 +4,17 @@ A static, client-side incident deadline timeline. No build step, backend, cookie
 
 ## Run locally
 
-Open `index.html` in a browser, or serve this directory with any static file server. `rules.json.js` contains the versioned milestone and sector reference data; `app.js` handles the timeline and locale-aware Europe/Madrid date conversions.
+Open `index.html` in a browser, or serve this directory with any static file server. `rules.json.js` holds the milestone and sector reference data, `deadlines.js` calculates the deadlines in Europe/Madrid time, and `app.js` renders the page.
+
+## Test
+
+Run `node --test` (Node 20 or later, no dependencies).
 
 ## Scope and review
 
-This is an informational prototype based on the v0.1 PRD. It is not legal advice. Applicability, reporting triggers, national implementation, and authority routing must be reviewed by qualified counsel before operational use. The NIS2 sector list is only a simplified filter. GDPR Article 34 is conditional. The DORA initial deadline is displayed as an outer estimate assuming classification at awareness; actual classification time is not an input. AI Act shorter conditional reporting windows are explained in the result note.
+This is an informational prototype based on the v0.1 PRD. It is not legal advice. Applicability, reporting triggers, national implementation, and authority routing must be reviewed by qualified counsel before operational use. The NIS2 sector list is only a simplified filter. GDPR Article 34 is conditional. Deadlines are the legal maximums; most reports are due "without undue delay".
+
+- Some clocks start when the previous report is sent. Without a sending time, the app assumes the report goes out at its deadline.
+- Without a discovery time, deadlines counted in hours show a date only.
+- DORA's weekend extension is calculated. Its bank holiday extension is not.
+- AI Act Art. 73 covers high-risk systems, whose rules [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj) postponed to 2 December 2027 (Annex III) and 2 August 2028 (Annex I).
