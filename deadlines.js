@@ -78,9 +78,6 @@
     if (day !== 0 && day !== 6) return null;
     return pointFromText(shiftDays(point.date, day === 6 ? 2 : 1), '12:00');
   }
-  function isOverdue(point, now) {
-    return point.at ? now > point.at : madridDay(now) > point.date;
-  }
 
   // DORA initial notification: 4 h after classification and at most 24 h after awareness.
   // If classification comes after those 24 h, it is 4 h after classification.
@@ -98,11 +95,11 @@
 
   /**
    * input: { date, time, regimes, trustService, noWeekendRule, aiType,
-   *          classified, doraInitialSent, doraIntermediateSent, nisSent }
+   *          classified, doraInitialSent, doraIntermediateSent }
    * Returns { items, warnings }. An item's `basis` says how its deadline was reached,
    * and `assumed` is true when the previous report's sending time had to be assumed.
    */
-  function compute(input, now = new Date()) {
+  function compute(input) {
     const aware = pointFromText(input.date, input.time);
     if (!aware) return { items: [], warnings: [] };
     const items = [], warnings = [];
@@ -123,12 +120,11 @@
       push('gdpr34', null, { basis: 'prompt' });
     }
     if (has('NIS2')) {
-      const sent = read('nisSent', aware);
       const hours = input.trustService ? 24 : 72;
       const due = add(aware, { hours });
       push('nis24', add(aware, { hours: 24 }), { basis: 'h24' });
-      push('nis72', due, { basis: `h${hours}`, sent });
-      push('nisfinal', add(sent || due, { months: 1 }), { basis: 'monthNotification', assumed: !sent });
+      push('nis72', due, { basis: `h${hours}` });
+      push('nisfinal', add(due, { months: 1 }), { basis: 'monthNotification', assumed: true });
     }
     if (has('DORA')) {
       const classified = read('classified', aware);
@@ -151,9 +147,6 @@
       push('ai15', add(aware, { days: AI_DAYS[type] }), { basis: `ai_${type}` });
     }
 
-    items.forEach(item => {
-      item.overdue = Boolean(item.due && !item.sent && isOverdue(item.extension || item.due, now));
-    });
     // Undated items go last. A date with no time counts as the end of that day.
     const key = p => !p ? '9999' : p.at ? `${p.date}T${parts(p.at).hour}:${parts(p.at).minute}` : `${p.date}T99`;
     items.sort((a, b) => key(a.due).localeCompare(key(b.due)));

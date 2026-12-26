@@ -1,12 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { compute, madridInstant, shiftMonths } = require('../deadlines.js');
+const { compute, shiftMonths } = require('../deadlines.js');
 
-const NOW = madridInstant('2026-01-01T00:00');
 const wall = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'short' });
 const show = p => p && (p.at ? wall.format(p.at) : p.date);
-function run(input, now = NOW) {
-  const { items, warnings } = compute({ noWeekendRule: true, ...input }, now);
+function run(input) {
+  const { items, warnings } = compute({ noWeekendRule: true, ...input });
   return { warnings, items, due: Object.fromEntries(items.map(i => [i.id, show(i.due)])), get: id => items.find(i => i.id === id) };
 }
 const nis = extra => run({ regimes: ['NIS2'], date: '2026-02-26', ...extra });
@@ -20,12 +19,6 @@ test('GDPR: 72 h, and no fixed limit for affected people', () => {
 test('NIS2: one month from 1 March is 1 April, not 29 March', () => {
   assert.deepEqual(nis().due, { nis24: '2026-02-27', nis72: '2026-03-01', nisfinal: '2026-04-01' });
   assert.equal(nis().get('nisfinal').assumed, true);
-});
-
-test('NIS2: final report runs from the actual notification', () => {
-  const r = nis({ nisSent: '2026-02-27T10:00' });
-  assert.equal(r.due.nisfinal, '2026-03-27');
-  assert.equal(r.get('nisfinal').assumed, false);
 });
 
 test('NIS2: trust service providers notify within 24 h', () => {
@@ -96,13 +89,4 @@ test('times out of order are reported and ignored', () => {
   const r = dora({ classified: '2026-12-07T10:00', doraInitialSent: '2026-12-08T14:00', doraIntermediateSent: '2026-12-08T13:00' });
   assert.deepEqual(r.warnings, ['classified', 'doraIntermediateSent']);
   assert.equal(r.due.dora4, '2026-12-09 09:00');
-});
-
-test('overdue depends on the time, the extension and whether it was sent', () => {
-  const late = (extra, now, id) => run({ regimes: ['DORA'], date: '2026-12-08', time: '09:00', ...extra }, madridInstant(now)).get(id).overdue;
-  assert.equal(late({}, '2026-12-09T08:59', 'dora4'), false);
-  assert.equal(late({}, '2026-12-09T09:01', 'dora4'), true);
-  assert.equal(late({ doraInitialSent: '2026-12-09T08:00' }, '2026-12-09T09:01', 'dora4'), false);
-  assert.equal(late({ noWeekendRule: false }, '2026-12-13T10:00', 'dora72'), false);
-  assert.equal(run({ regimes: ['AI Act'], date: '2026-12-08' }, madridInstant('2026-12-23T23:00')).get('ai15').overdue, false);
 });
